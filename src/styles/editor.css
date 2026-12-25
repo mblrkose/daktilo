@@ -1,0 +1,817 @@
+/* ————————————————————————————————————————————————————————————————
+   The room: a dark sheet, a rail with a carriage, a cone of light.
+   Every class here is positioned imperatively by Editor.tsx (transforms,
+   custom properties); this file only describes how each piece looks.
+   ———————————————————————————————————————————————————————————————— */
+
+@property --strike {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.room {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  cursor: text;
+  transition:
+    background-color 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+    color 0.4s ease;
+}
+
+/* ——— Sheet ——— */
+.sheet {
+  --bend: var(--ease-bend);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(0 0 0 0 round 0 0 0 0 / 0 0 0 0);
+  transition:
+    clip-path var(--bend),
+    background-color 0.4s ease;
+}
+
+.room[data-curved='true'] {
+  --top: max(14vh, calc(var(--rail-y, 64vh) - 40vh));
+  --curved-fade: linear-gradient(
+    to bottom,
+    transparent var(--top),
+    rgba(0, 0, 0, 0.5) calc(var(--top) + 2vh),
+    rgba(0, 0, 0, 0.75) calc(var(--top) + 14vh),
+    #000 calc(var(--top) + 24vh),
+    #000 100%
+  );
+  --rx: min(13vw, 140px);
+  --ry: calc((var(--rail-y, 64vh) - var(--top)) * 0.7);
+}
+
+.room[data-curved='true'] .sheet {
+  clip-path: inset(var(--top) 0 0 0 round var(--rx) var(--rx) 0 0 / var(--ry) var(--ry) 0 0);
+}
+
+.curl {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.42) var(--top, 18vh), rgba(0, 0, 0, 0.16) calc(var(--top, 18vh) + 10vh), rgba(0, 0, 0, 0) calc(var(--top, 18vh) + 24vh)),
+    linear-gradient(to right, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 7%, rgba(0, 0, 0, 0) 93%, rgba(0, 0, 0, 0.14));
+}
+
+.room[data-curved='true'] .curl {
+  opacity: 1;
+}
+
+.room[data-curved='true'][data-dark='true'] .curl {
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(255, 238, 214, 0.13) var(--top, 18vh),
+      rgba(255, 238, 214, 0.04) calc(var(--top, 18vh) + 1.4vh),
+      rgba(0, 0, 0, 0.16) calc(var(--top, 18vh) + 7vh),
+      rgba(0, 0, 0, 0) calc(var(--top, 18vh) + 22vh)
+    ),
+    linear-gradient(to right, rgba(255, 238, 214, 0.06), rgba(0, 0, 0, 0) 2.5%, rgba(0, 0, 0, 0) 97.5%, rgba(255, 238, 214, 0.06));
+}
+
+/* ——— Vignette and beam ——— */
+.vignette,
+.beam {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.vignette {
+  inset: 0;
+}
+
+.beam {
+  left: 0;
+  top: 0;
+  transform-origin: 50% 100%;
+  background: 50% / 100% 100% no-repeat;
+}
+
+/* ——— Paper: warm fiber, grain and the night layer ——— */
+.paper {
+  pointer-events: none;
+}
+
+.paper,
+.paper span {
+  position: absolute;
+  inset: 0;
+}
+
+/* Warm pulp layer: multiplies the whole room, beam included, so the light
+   lands on textured paper instead of a flat colour. */
+.fiber {
+  background: var(--fiber, none) 0 var(--feed, 0) / 384px 384px repeat;
+  mix-blend-mode: multiply;
+}
+
+.grain {
+  background: var(--grain, none) 0 var(--feed, 0) / 384px 384px repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+}
+
+.night {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 45%, rgba(120, 96, 70, 0.16), rgba(0, 0, 0, 0) 70%),
+    var(--night, none) center / cover no-repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+}
+
+/* ——— Chrome pieces that fade while reading ——— */
+.carriage,
+.guide,
+.rail {
+  transition: opacity 0.45s ease;
+}
+
+[data-reading='true'] .beam,
+[data-reading='true'] .carriage,
+[data-reading='true'] .guide,
+[data-reading='true'] .rail {
+  opacity: 0;
+}
+
+/* ——— Stage: the text column, masked by the lamp's reach and the page fade ——— */
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  --dim: 0.42;
+  --ink-layer: var(--ink-mask, linear-gradient(#000, #000)) 0 0 / 256px 256px repeat;
+  -webkit-mask:
+    linear-gradient(to bottom, transparent 0, transparent 14%, rgba(0, 0, 0, 0.05) 24%, rgba(0, 0, 0, 0.2) 36%, rgba(0, 0, 0, 0.55) 47%, #000 56%, #000 100%),
+    radial-gradient(calc(var(--lr, 420px) * 0.62) calc(var(--lr, 420px) * 0.42) at var(--lx, 50%) var(--ly, 60%), #000 0, #000 45%, rgba(0, 0, 0, var(--dim)) 100%),
+    var(--ink-layer);
+  mask:
+    linear-gradient(to bottom, transparent 0, transparent 14%, rgba(0, 0, 0, 0.05) 24%, rgba(0, 0, 0, 0.2) 36%, rgba(0, 0, 0, 0.55) 47%, #000 56%, #000 100%),
+    radial-gradient(calc(var(--lr, 420px) * 0.62) calc(var(--lr, 420px) * 0.42) at var(--lx, 50%) var(--ly, 60%), #000 0, #000 45%, rgba(0, 0, 0, var(--dim)) 100%),
+    var(--ink-layer);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  mix-blend-mode: multiply;
+}
+
+[data-dark='true'] .stage {
+  --dim: 0.24;
+  mix-blend-mode: screen;
+}
+
+[data-reading='true'] .stage {
+  -webkit-mask: linear-gradient(to bottom, transparent 0, #000 12%, #000 100%), var(--ink-layer);
+  mask: linear-gradient(to bottom, transparent 0, #000 12%, #000 100%), var(--ink-layer);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.column {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.room[data-curved='true'] .stage:not(.curl-stage) {
+  -webkit-mask:
+    var(--curved-fade),
+    radial-gradient(calc(var(--lr, 420px) * 0.62) calc(var(--lr, 420px) * 0.42) at var(--lx, 50%) var(--ly, 60%), #000 0, #000 45%, rgba(0, 0, 0, var(--dim)) 100%),
+    var(--ink-layer),
+    linear-gradient(to bottom, transparent var(--curl-end, 0), #000 calc(var(--curl-end, 0px) + 1px));
+  mask:
+    var(--curved-fade),
+    radial-gradient(calc(var(--lr, 420px) * 0.62) calc(var(--lr, 420px) * 0.42) at var(--lx, 50%) var(--ly, 60%), #000 0, #000 45%, rgba(0, 0, 0, var(--dim)) 100%),
+    var(--ink-layer),
+    linear-gradient(to bottom, transparent var(--curl-end, 0), #000 calc(var(--curl-end, 0px) + 1px));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.room[data-curved='true'][data-reading='true'] .stage:not(.curl-stage) {
+  -webkit-mask: linear-gradient(to bottom, transparent 0, #000 12%, #000 100%), var(--ink-layer), linear-gradient(to bottom, transparent var(--curl-end, 0), #000 calc(var(--curl-end, 0px) + 1px));
+  mask: linear-gradient(to bottom, transparent 0, #000 12%, #000 100%), var(--ink-layer), linear-gradient(to bottom, transparent var(--curl-end, 0), #000 calc(var(--curl-end, 0px) + 1px));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.room[data-curved='true'] .curl-stage {
+  -webkit-mask:
+    var(--curved-fade),
+    radial-gradient(calc(var(--lr, 420px) * 0.62) calc(var(--lr, 420px) * 0.42) at var(--lx, 50%) var(--ly, 60%), #000 0, #000 45%, rgba(0, 0, 0, var(--dim)) 100%),
+    var(--ink-layer),
+    linear-gradient(to bottom, #000 var(--curl-end, 0), transparent calc(var(--curl-end, 0px) + 1px));
+  mask:
+    var(--curved-fade),
+    radial-gradient(calc(var(--lr, 420px) * 0.62) calc(var(--lr, 420px) * 0.42) at var(--lx, 50%) var(--ly, 60%), #000 0, #000 45%, rgba(0, 0, 0, var(--dim)) 100%),
+    var(--ink-layer),
+    linear-gradient(to bottom, #000 var(--curl-end, 0), transparent calc(var(--curl-end, 0px) + 1px));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.room[data-curved='true'][data-reading='true'] .curl-stage {
+  -webkit-mask: var(--ink-layer), linear-gradient(to bottom, #000 var(--curl-end, 0), transparent calc(var(--curl-end, 0px) + 1px));
+  mask: var(--ink-layer), linear-gradient(to bottom, #000 var(--curl-end, 0), transparent calc(var(--curl-end, 0px) + 1px));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.curl-stage {
+  pointer-events: none;
+}
+
+.curl-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+}
+
+.curl-text {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: auto;
+  white-space: pre-wrap;
+  text-shadow: 0 0 0.6px currentColor;
+  transform-origin: 50% 0;
+}
+
+.curl-text,
+.mirror,
+.text {
+  margin: 0;
+  padding: 0;
+  font-family: var(--page-font), 'Courier New', monospace;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  tab-size: 4;
+}
+
+.mirror,
+.text {
+  display: block;
+  border: 0;
+}
+
+/* The writing surface is focused for the whole session; its frame would read
+   as a box drawn on the sheet. */
+.text:focus-visible {
+  outline: none;
+}
+
+.text {
+  position: relative;
+  text-shadow: 0 0 0.6px currentColor;
+  min-height: 34px;
+  background: transparent;
+  color: inherit;
+  caret-color: transparent;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+}
+
+[data-caret='mid'] .text {
+  caret-color: var(--accent);
+}
+
+[data-caret='mid'][data-dark='true'] .text {
+  caret-color: #d9a59c;
+}
+
+.text::selection {
+  background: rgba(107, 42, 36, 0.18);
+}
+
+.mirror {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Faint guidance on an empty page; the first keystroke replaces it with ink. */
+.ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  pointer-events: none;
+  color: rgba(var(--faded, 42, 37, 28), 0.34);
+  text-shadow: 0 0 0.6px currentColor;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font-family: var(--page-font), 'Courier New', monospace;
+  letter-spacing: 0;
+  tab-size: 4;
+}
+
+.gauge {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  font-family: var(--page-font), 'Courier New', monospace;
+}
+
+/* ——— Rail, carriage, guide ——— */
+.rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  height: 16px;
+  margin-top: -8px;
+  background: linear-gradient(180deg, #7b8087, #4a4e54 14%, #25282c 38%, #121416 62%, #1b1d20 82%, #2c2f33 92%, #121314);
+  box-shadow:
+    0 9px 12px -6px rgba(0, 0, 0, 0.55),
+    0 2px 2px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.rail::before,
+.rail::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 16px;
+  height: 24px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #3d4045, #1c1e21 30%, #0b0c0d 70%, #1a1b1d);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset -1px 0 0 rgba(0, 0, 0, 0.6),
+    0 6px 8px -4px rgba(0, 0, 0, 0.6);
+}
+
+.rail::before {
+  left: 4px;
+}
+
+.rail::after {
+  right: 4px;
+}
+
+.carriage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 96px;
+  height: 40px;
+  margin: -20px 0 0 -48px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-left: 17px;
+  background: radial-gradient(130% 100% at 50% 0, #f4f0ea 0, #e9e3da 45%, #d8d0c4 78%, #c4bcaf 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -5px 8px rgba(110, 96, 78, 0.28),
+    inset 0 0 0 1px rgba(60, 50, 40, 0.1),
+    0 10px 16px -8px rgba(0, 0, 0, 0.6),
+    0 3px 4px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.carriage::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 3px;
+  height: 13px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.35) 60%, rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.carriage::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  width: 26px;
+  height: 5px;
+  margin-left: -13px;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(180deg, #2a2622 0 55%, #f5a83f 55% 100%);
+  box-shadow: 0 0 6px rgba(245, 168, 63, 0.55);
+}
+
+.shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(26px 7px at 32px 10px, rgba(255, 255, 255, 1) 0, rgba(255, 255, 255, 0.95) 40%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(10px 4px at 72px 10px, rgba(255, 255, 255, 1) 0, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.45) 42%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.55) 88%, rgba(255, 255, 255, 0));
+  mix-blend-mode: normal;
+}
+
+.led {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6a4d45 0, #3a2622 70%);
+  box-shadow:
+    inset 0 1px 1.5px rgba(0, 0, 0, 0.55),
+    0 0.5px 0 rgba(255, 255, 255, 0.8);
+  transition:
+    background 0.6s ease,
+    box-shadow 0.6s ease;
+}
+
+.led[data-on='true'] {
+  background: radial-gradient(circle at 35% 30%, #c9ffc0 0, #5fcf55 45%, #2f9a2a 100%);
+  box-shadow:
+    0 0 5px rgba(95, 207, 85, 0.6),
+    0 0.5px 0 rgba(255, 255, 255, 0.8);
+}
+
+.led[data-warn='true'] {
+  background: radial-gradient(circle at 35% 30%, #ffe2b0 0, #f59a2c 45%, #c46a10 100%);
+  box-shadow:
+    0 0 6px rgba(245, 154, 44, 0.65),
+    0 0.5px 0 rgba(255, 255, 255, 0.8);
+}
+
+.guide {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  width: 20px;
+  height: 24px;
+  margin: -44px 0 0 -10px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.guide::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20px;
+  height: 5px;
+  transform: translateY(calc(var(--strike) * -1));
+  border-radius: 1.5px;
+  background: linear-gradient(180deg, #3a3631, #141210);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+.guide::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: calc(4px - var(--strike));
+  width: 4px;
+  height: calc(19px + var(--strike));
+  background: linear-gradient(90deg, #3a3631, #141210 70%);
+}
+
+[data-dark='true'] .carriage {
+  filter: brightness(0.62);
+}
+
+[data-dark='true'] .carriage .led {
+  filter: brightness(1.6);
+}
+
+[data-dark='true'] .carriage .led[data-on='true'] {
+  box-shadow:
+    0 0 7px rgba(95, 207, 85, 0.85),
+    0 0 2px rgba(150, 255, 140, 0.9);
+}
+
+[data-dark='true'] .carriage .led[data-warn='true'] {
+  box-shadow:
+    0 0 8px rgba(245, 154, 44, 0.85),
+    0 0 2px rgba(255, 200, 120, 0.9);
+}
+
+[data-dark='true'] .rail {
+  filter: brightness(0.8);
+}
+
+/* ——— Milestone pill ——— */
+.milestone {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 44px;
+  margin: 0;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(28, 24, 20, 0.88);
+  color: #f5f0e8;
+  font-family: var(--page-font, var(--font-courier)), 'Courier New', monospace;
+  font-size: 14px;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px));
+  text-align: center;
+  line-height: 1.4;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  transform: translateX(-50%);
+  animation: milestoneFade 3.8s ease both;
+}
+
+[data-dark='true'] .milestone {
+  background: rgba(245, 240, 232, 0.92);
+  color: #1c1814;
+}
+
+@keyframes milestoneFade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  86% {
+    opacity: 1;
+  }
+}
+
+/* ——— Burn: the small flame button and its fire ——— */
+.burn {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.burn-fire {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 20;
+  pointer-events: none;
+  image-rendering: auto;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.burn-fire[data-active='true'] {
+  opacity: 1;
+}
+
+.burn-controls {
+  position: fixed;
+  z-index: 8;
+  right: 24px;
+  bottom: 40px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  pointer-events: auto;
+  transition: opacity 0.6s ease;
+}
+
+.app[data-typing='true'] .burn-controls:not(:focus-within) {
+  opacity: 0;
+}
+
+.app:has(.sheet-panel) .burn-controls {
+  visibility: hidden;
+}
+
+.burn-button {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: background-color 0.15s ease;
+}
+
+.burn-button:hover {
+  background: var(--fill);
+}
+
+.burn-button:focus-visible {
+  outline: 2px solid var(--accent-mid);
+  outline-offset: 2px;
+}
+
+.burn-button:disabled {
+  cursor: default;
+}
+
+.burn-flame {
+  position: relative;
+  color: var(--accent);
+  flex: none;
+  display: inline-flex;
+}
+
+.burn-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.burn-ring circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.25s ease;
+}
+
+.burn-button[data-holding='true'] .burn-ring circle {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--hold, 1.2s) linear;
+}
+
+.burn-button[data-holding='true'] .burn-flame {
+  animation: burnFlicker 0.32s ease-in-out infinite alternate;
+}
+
+@keyframes burnFlicker {
+  0% {
+    transform: scale(1) rotate(-3deg);
+  }
+  100% {
+    transform: scale(1.12) rotate(3deg);
+  }
+}
+
+.burn-hint {
+  position: absolute;
+  right: 0;
+  bottom: 48px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: burnRise 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.burn-typed {
+  position: fixed;
+  z-index: 23;
+  left: 50%;
+  top: 46%;
+  margin: 0;
+  transform: translateX(-50%);
+  color: rgba(30, 26, 22, 0.9);
+  font-family: var(--font-courier), 'Courier New', monospace;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.burn-typed[data-dark='true'] {
+  color: rgba(233, 227, 214, 0.9);
+}
+
+@keyframes burnRise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ——— Burn: confirmation ——— */
+.burn-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(22, 19, 17, 0.45);
+  pointer-events: auto;
+  animation: burnFade 0.25s ease;
+}
+
+.burn-confirm {
+  width: min(380px, 100%);
+  padding: 24px 22px 20px;
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  animation: burnRise 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.burn-confirm-flame {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+
+.burn-confirm-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.burn-confirm-text {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.burn-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.burn-confirm-keep,
+.burn-confirm-go {
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.burn-confirm-keep {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.burn-confirm-keep:hover {
+  filter: brightness(0.96);
+}
+
+.burn-confirm-go {
+  background: var(--accent);
+  color: var(--on-ink);
+}
+
+.burn-confirm-go:hover {
+  filter: brightness(1.1);
+}
+
+@keyframes burnFade {
+  0% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burn-button[data-holding='true'] .burn-flame {
+    animation: none;
+  }
+}

@@ -1,0 +1,140 @@
+/* ——— Design tokens shared by every piece of chrome ——— */
+:root {
+  --bg: #f5f4f0;
+  --surface: #fcfcfa;
+  --surface-raised: #ffffff;
+  --fill: #eae8e2;
+  --border: #eceae4;
+  --border-strong: #dad8d2;
+  --ink: #17150f;
+  --ink-secondary: #5e5a53;
+  --on-ink: #fcfcfa;
+  --accent: #6b2a24;
+  --accent-mid: #a7665c;
+  --accent-soft: #e6d3ce;
+  --lamp: #fff6ea;
+  --radius-swatch: 4px;
+  --radius-item: 10px;
+  --radius-card: 20px;
+  --radius-shell: 24px;
+  --radius-pill: 999px;
+  --shadow-float: 0 8px 28px rgba(23, 21, 15, 0.12);
+  --font-sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Roboto Serif', Georgia, 'Times New Roman', serif;
+  --font-courier: 'Courier Prime', 'Courier New', Courier, monospace;
+  --font-elite: 'Special Elite', 'Courier New', Courier, monospace;
+  --font-cutive: 'Cutive Mono', 'Courier New', Courier, monospace;
+  --ease-bend: 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  margin: 0;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  height: 100%;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-mid);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #161311;
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
